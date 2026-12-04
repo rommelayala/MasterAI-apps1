@@ -1,15 +1,13 @@
 # Lintern Cripto Operations (MVP v0.1)
 
-A tool that checks a list of crypto operations and shows a tax-risk traffic light (green, yellow or red) with the reason. Many crypto users do not know which of their operations can look suspicious to a tax authority. Our app finds three risky patterns (splitting, wash trading and unjustified sales) before anyone else does.
+A tool that checks crypto transactions and shows a risk traffic light (green, yellow or red) with the reason. The model is trained on the public [Elliptic Bitcoin dataset](docs/data.md): 203,769 real, anonymised Bitcoin transactions labelled illicit or licit. Many crypto users and small platforms cannot tell which transactions look suspicious; our app flags them early.
 
 **Key strengths**
-- **Simple to use:** upload a CSV and get a result in seconds, with no technical knowledge.
+- **Simple to use:** upload a CSV of transactions and get a result in seconds, with no technical knowledge.
 - **Explainable:** every colour comes with a clear reason, not just a score.
-- **Safe by design:** synthetic data only, no real personal data (GDPR-friendly).
+- **Safe by design:** public, anonymised data only (Elliptic). No personal data (GDPR-friendly).
 - **Measured honestly:** we report Recall, Precision and F1, because accuracy is misleading with rare fraud cases.
-- **Built to grow:** a small MVP now, with clear steps to add more patterns and real public data.
-
-> Synthetic data only. No real personal data. This is a prototype: it gives a risk signal, not legal or tax advice.
+- **Built to grow:** a small MVP now, with clear steps to add more datasets and tax-specific patterns.
 
 ## Team and responsibilities (RACI)
 
@@ -24,7 +22,7 @@ A tool that checks a list of crypto operations and shows a tax-risk traffic ligh
 
 | Task | Technical | Business | Communication | Design & Resp. AI |
 |---|:-:|:-:|:-:|:-:|
-| Synthetic data and features | **A/R** | C | I | C |
+| Elliptic data preparation and features | **A/R** | C | I | C |
 | Model training and evaluation | **A/R** | I | I | C |
 | Streamlit app and deployment | **A/R** | I | I | C |
 | User interface and user tests (3-5 people) | C | I | C | **A/R** |
@@ -36,17 +34,20 @@ A tool that checks a list of crypto operations and shows a tax-risk traffic ligh
 | README and documentation | R | I | **A** | C |
 
 ### Files
+Full directory tree: [docs/project-structure.md](docs/project-structure.md).
+
 | File | Role |
 |---|---|
-| `src/generate_data.py` | Generates the synthetic CSV with labels |
-| `src/features.py` | Builds per-user features |
+| `src/generate_data.py` | Stub from the old synthetic plan. To be replaced by the Elliptic loader (F01) |
+| `src/features.py` | Builds the model features from the Elliptic tables |
 | `src/train.py` | Trains and evaluates the models |
 | `streamlit_app.py` | User interface |
 
 ## How to run
 ```bash
 pip install -r requirements.txt
-python src/generate_data.py
+git lfs pull                                  # fetch data/raw/elliptic.zip
+unzip data/raw/elliptic.zip -d data/raw/       # creates data/raw/elliptic/
 python src/train.py
 streamlit run streamlit_app.py
 ```
@@ -56,9 +57,9 @@ streamlit run streamlit_app.py
 ```mermaid
 flowchart LR
     subgraph OFFLINE["Offline: build the model"]
-        G["generate_data.py<br/>synthetic users + risk label"] --> D[("data/operations.csv")]
-        D --> F["features.py<br/>per-user features"]
-        F --> S["Train / test split"]
+        G["data/raw/elliptic/<br/>features + classes + edgelist"] --> D["Keep labelled rows<br/>(drop unknown)"]
+        D --> F["features.py<br/>model features"]
+        F --> S["Split by time step<br/>(not random)"]
         S --> T["train.py<br/>Random Forest vs Logistic Regression"]
         T --> E["Evaluation<br/>Recall, Precision, F1"]
         T --> M[("model.pkl")]
@@ -76,19 +77,27 @@ flowchart LR
     end
 ```
 
-### Patterns detected
+### What the model learns
 ```mermaid
 flowchart TB
-    R["User operations"] --> P1["1. Splitting<br/>many sales just under a threshold"]
-    R --> P2["2. Wash trading<br/>sell at a loss, rebuy in days"]
-    R --> P3["3. Unjustified sales<br/>high income, no previous buys"]
-    P1 & P2 & P3 --> RF["Random Forest"]
-    RF --> OUT["Risk score → traffic light"]
+    R["Elliptic transaction"] --> L["94 local features<br/>(the transaction itself)"]
+    R --> A["72 aggregated features<br/>(one-hop neighbours)"]
+    L & A --> RF["Random Forest"]
+    RF --> OUT["Illicit probability → traffic light"]
 ```
+
+The app cannot give a reason in business terms (for example "split sales"). Reasons are based on the most important features. Tax-specific patterns (splitting, wash trading, unjustified sales).
 
 ## Documentation
 - [User guide](docs/user_guide.md)
 - [Roadmap and feature log](docs/roadmap.md)
+- [Data documentation](docs/data.md)
+- [Project structure](docs/project-structure.md)
+
+## Data Sources
+- **Main dataset:** Elliptic Bitcoin dataset (public, MIT license)
+- [Elliptic dataset card](docs/elliptic-dataset-card.md)
+- Raw files: `data/raw/elliptic/` (the zip is stored with Git LFS)
 
 ## AI tools used
 - Pending to decide (guidance and review)
