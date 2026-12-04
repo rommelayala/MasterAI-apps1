@@ -2,7 +2,7 @@
 
 How to use **Lintern Cripto Operations**, a tool that checks Bitcoin transactions and shows a risk traffic light.
 
-> **Draft.** This guide describes the planned behaviour of the MVP. Some steps are not implemented yet. See the [roadmap](roadmap.md) for the real status of each feature.
+> **Draft.** This guide describes the planned behaviour of the MVP. Some steps are not implemented yet. See the [roadmap](05-roadmap.md) for the real status of each feature.
 >
 > This tool is a prototype. It gives a risk signal, not a legal or tax opinion. Use **public or anonymised data only**, never real personal data.
 
@@ -20,13 +20,13 @@ The app opens in your browser (usually `http://localhost:8501`).
 
 ## 2. Prepare your CSV
 
-The model was trained on the [Elliptic dataset](data.md), so your file must have the **same format as `elliptic_txs_features.csv`**: no header, one row per transaction.
+The model was trained on the [Elliptic dataset](02-data.md), so your file must have the **same format as `elliptic_txs_features.csv`**: no header, one row per transaction.
 
 | Column | Description |
 |---|---|
 | 1 | `txId`, transaction identifier |
 | 2 | Time step (1 to 49) |
-| 3 to 167 | The 165 anonymous features, in the same order as Elliptic |
+| 3 to 167 | The remaining 165 anonymous variables, in the same order as Elliptic |
 
 Tips:
 - Do not leave empty cells.
@@ -35,13 +35,13 @@ Tips:
 - To try the app, use a sample of rows from `data/raw/elliptic/elliptic_txs_features.csv`.
 
 Not supported yet:
-- Raw transactions from your own wallet or exchange. They would need to be converted to the Elliptic features first.
+- Raw transactions from your own wallet or exchange. They would need to be converted to the Elliptic variables first.
 - Other blockchains (Ethereum, etc.).
 
 ## 3. Upload the file
 
 1. Click **Browse files** (or drag the CSV into the box).
-2. Wait while the app builds the features and runs the model.
+2. Wait while the app builds the variables and runs the model.
 
 ## 4. Read the result
 
@@ -55,7 +55,7 @@ Each transaction gets a probability of being illicit between 0 and 1, shown as a
 
 > The limits 0.30 and 0.70 are **initial values**. We will tune them after the evaluation, looking at Recall and Precision.
 
-The **reason** shown is based on the features that weigh most in the score. Because Elliptic features are anonymous (for example "feature 53"), the reason is technical, not a plain-language pattern.
+The **reason** shown is based on the variables that weigh most in the score. Because Elliptic variables are anonymous (for example "variable 53"), the reason is technical, not a plain-language pattern.
 
 ## 5. Limits and common problems
 

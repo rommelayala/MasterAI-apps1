@@ -9,15 +9,20 @@ The data is in zip format please unzip the data to satar trains the models
 
 > The data is public and anonymised. No personal data is stored in this repository.
 
+## Terminology
+
+- **Feature**: a functionality of the app (F01, F02...). See the [roadmap](05-roadmap.md).
+- **Variable**: an input column of the model, such as the 166 Elliptic columns. In machine learning these are often called "features"; here we avoid that word to prevent confusion.
+
 ## Elliptic Data Set (raw)
 
-Bitcoin transaction graph with illicit / licit labels. Original source: [Kaggle, Elliptic Data Set](https://www.kaggle.com/ellipticco/elliptic-data-set). Mirror used: Hugging Face `yhoma/elliptic-bitcoin-dataset` (MIT license). More detail is in the [original dataset card](elliptic-dataset-card.md).
+Bitcoin transaction graph with illicit / licit labels. Original source: [Kaggle, Elliptic Data Set](https://www.kaggle.com/ellipticco/elliptic-data-set). Mirror used: Hugging Face `yhoma/elliptic-bitcoin-dataset` (MIT license). More detail is in the [original dataset card](03-elliptic-dataset-card.md).
 
 ### Files
 
 | File | Size | Rows | Content |
 |---|---|---|---|
-| `elliptic_txs_features.csv` | 690 MB | 203,769 | No header. Column 1 = `txId`, column 2 = time step (1 to 49), then the remaining anonymous features (166 features in total including the time step: 94 local, 72 aggregated from one-hop neighbours). 167 columns |
+| `elliptic_txs_features.csv` | 690 MB | 203,769 | No header. Column 1 = `txId`, column 2 = time step (1 to 49), then the remaining anonymous variables (166 variables in total including the time step: 94 local, 72 aggregated from one-hop neighbours). 167 columns |
 | `elliptic_txs_classes.csv` | 3 MB | 203,769 | Header `txId,class` |
 | `elliptic_txs_edgelist.csv` | 4 MB | 234,355 | Header `txId1,txId2`. Directed edge: Bitcoin flow between two transactions |
 
@@ -33,9 +38,9 @@ Only 22.9% of the transactions are labelled, and only about 10% of those are ill
 
 ### Rules for using it
 
-- Split train and test **by time step**, never at random, to avoid mixing future and past (see the decisions log in `docs/roadmap.md`).
+- Split train and test **by time step**, never at random, to avoid mixing future and past (see the decisions log in `docs/05-roadmap.md`).
 - Drop or treat `unknown` rows separately. They are not "licit".
-- The 166 features are anonymous, so Elliptic **cannot** test the three tax patterns (splitting, wash trading, unjustified sales). Reasons shown to the user come from feature importance, not from named patterns.
+- The 166 variables are anonymous, so Elliptic **cannot** test the three tax patterns (splitting, wash trading, unjustified sales). Reasons shown to the user come from variable importance, not from named patterns.
 
 Load example:
 
@@ -56,4 +61,4 @@ edges = pd.read_csv("data/raw/elliptic/elliptic_txs_edgelist.csv")
 
 ### Citation
 
-Weber, M. et al. (2019). *Anti-money laundering in bitcoin: Experimenting with graph convolutional networks for financial forensics.* KDD '19 Workshop on Anomaly Detection in Finance. See the BibTeX in the [dataset card](elliptic-dataset-card.md).
+Weber, M. et al. (2019). *Anti-money laundering in bitcoin: Experimenting with graph convolutional networks for financial forensics.* KDD '19 Workshop on Anomaly Detection in Finance. See the BibTeX in the [dataset card](03-elliptic-dataset-card.md).
